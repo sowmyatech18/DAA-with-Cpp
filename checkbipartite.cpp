@@ -47,10 +47,10 @@ int main(){
                             colour[a]=1-colour[curr];
                             Q[++rear]=a;
                         }
-                    else if(colour[a]==colour[curr]){
-                        cout << "Not bipartite\n";
-                        return 0;
-                    }
+                        else if(colour[a]==colour[curr]){
+                            cout << "Not bipartite\n";
+                            return 0;
+                        }
                     }
                 }
             }
