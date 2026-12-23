@@ -23,10 +23,10 @@ int Pop(int S[], int &top){
     return S[top--];
 }
 
-void FindAdj(int A[][MAX], int N, int cut, int L[], int &k){
+void FindAdj(int A[][MAX], int N, int cur, int L[], int &k){
     k = 0;
     for(int idx = 0; idx < N; idx++){
-        if(A[cut][idx] == 1 && colour[idx] == 0)
+        if(A[cur][idx] == 1 && colour[idx] == 0)
             L[k++] = idx;
     }
 }
@@ -39,14 +39,14 @@ void DFS(int A[][MAX], int N, int s, bool first){
     colour[s] = 1;
 
     while(!isEmpty(top)){
-        int cut = Pop(ST, top);
-        colour[cut] = 2;
+        int cur = Pop(ST, top);
+        colour[cur] = 2;
 
         int L[MAX], k;
-        FindAdj(A, N, cut, L, k);
+        FindAdj(A, N, cur, L, k);
 
         if(k == 0 && first)
-            Push(S1, top1, cut);
+            Push(S1, top1, cur);
 
         for(int i = 0; i < k; i++){
             int v = L[i];
@@ -57,7 +57,7 @@ void DFS(int A[][MAX], int N, int s, bool first){
         }
 
         if(!first)
-            CC[countCC++] = cut;
+            CC[countCC++] = cur;
     }
 }
 
