@@ -3,56 +3,96 @@ using namespace std;
 
 #define MAX 100
 
-void DFS(int G[MAX][MAX], int n, int src, int visited[])
-{
-    visited[src] = 1;
+int S1[MAX], top1 = 0;
+int ST[MAX], top = 0;
+int colour[MAX];
+int CC[MAX], countCC = 0;
 
-    cout << src << " ";
+bool Push(int S[], int &top, int x){
+    if(top == MAX-1) return false;
+    S[++top] = x;
+    return true;
+}
 
-    for(int i = 0; i < n; i++)
-    {
-        if(G[src][i] == 1 && visited[i] == 0)
-        {
-            DFS(G, n, i, visited);
-        }
+bool isEmpty(int top){
+    return top == 0;
+}
+
+int Pop(int S[], int &top){
+    if(top == 0) return -1;
+    return S[top--];
+}
+
+void FindAdj(int A[][MAX], int N, int cut, int L[], int &k){
+    k = 0;
+    for(int idx = 0; idx < N; idx++){
+        if(A[cut][idx] == 1 && colour[idx] == 0)
+            L[k++] = idx;
     }
 }
 
-int main()
-{
-    int n;
-    int G[MAX][MAX];
-    int visited[MAX] = {0};
-    int count = 0;
+void DFS(int A[][MAX], int N, int s, bool first){
+    for(int i = 0; i < N; i++)
+        colour[i] = 0;
 
-    cout << "Enter number of vertices: ";
-    cin >> n;
+    Push(ST, top, s);
+    colour[s] = 1;
 
-    cout << "Enter adjacency matrix:\n";
+    while(!isEmpty(top)){
+        int cut = Pop(ST, top);
+        colour[cut] = 2;
 
-    for(int i = 0; i < n; i++)
-    {
-        for(int j = 0; j < n; j++)
-        {
-            cin >> G[i][j];
+        int L[MAX], k;
+        FindAdj(A, N, cut, L, k);
+
+        if(k == 0 && first)
+            Push(S1, top1, cut);
+
+        for(int i = 0; i < k; i++){
+            int v = L[i];
+            if(colour[v] == 0){
+                colour[v] = 1;
+                Push(ST, top, v);
+            }
         }
+
+        if(!first)
+            CC[countCC++] = cut;
     }
+}
 
-    for(int i = 0; i < n; i++)
-    {
-        if(visited[i] == 0)
-        {
-            count++;
+void Invert(int A[][MAX], int T[][MAX], int N){
+    for(int i = 0; i < N; i++)
+        for(int j = 0; j < N; j++)
+            T[j][i] = A[i][j];
+}
 
-            cout << "Component " << count << ": ";
+int main(){
+    int N, A[MAX][MAX], T[MAX][MAX];
 
-            DFS(G, n, i, visited);
+    cin >> N;
+
+    for(int i = 0; i < N; i++)
+        for(int j = 0; j < N; j++)
+            cin >> A[i][j];
+
+    DFS(A, N, 0, true);
+    Invert(A, T, N);
+
+    while(!isEmpty(top1)){
+        int s = Pop(S1, top1);
+
+        if(colour[s] != 2){
+            countCC = 0;
+            DFS(T, N, s, false);
+
+            cout << "SCC: ";
+            for(int i = 0; i < countCC; i++)
+                cout << CC[i] << " ";
 
             cout << endl;
         }
     }
-
-    cout << "Number of connected components: " << count;
 
     return 0;
 }
